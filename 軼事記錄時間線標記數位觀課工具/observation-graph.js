@@ -33,25 +33,13 @@ function ticksToTimeString(tick) {
 }
 
 function createTimeline() {
+    if (!data.length) { alert("還沒有已送出的紀錄。"); return; }
     if (masterRunning) {
-        if (!confirm('Are you sure? Stop timer and create timeline.')) return;
-
-        ticker.stop();
-        $("#bM").addClass("btn-primary");
-        $("#bM").removeClass("btn-warning");
-        document.getElementById("bM").innerHTML = "Finished";
-        $("#bM").addClass("disabled");
-        $("#sendRecord").addClass("disabled");
-        $("#startRecord").addClass("disabled");
-        document.getElementById("recordText").disabled = true;
-        $("#inserTime").addClass("disabled");
-        masterRunning = false;
+        if (!confirm("顯示時間軸會先結束觀課。要繼續嗎？")) return;
+        masterStartStop();
+        if (masterRunning) return;
     }
-    else if (ticks == 0) { alert('There is no data.'); return; }
-    else if (document.getElementById("canvas") != null) {
-        if (!confirm('Create new timeline?')) return;
-    }
-
+    if (document.getElementById("canvas")) clearTimeline();
 
     //var numOfButtons = document.getElementById("divButtons").childElementCount; // get the number of buttons
     /*
@@ -77,7 +65,7 @@ function createTimeline() {
       }*/
 
     var plotWidth; // this from lenght of time
-    plotWidth = Math.ceil(ticks / 60) * 20; //20 pixel per min(60sec)
+    plotWidth = Math.max(1, Math.ceil(ticks / 60)) * 20; //20 pixel per min(60sec)
     var canvasWidth = plotWidth + textLength * 2 + 50;	// add room for totals and then some
     canvas.width = canvasWidth;
 
@@ -175,7 +163,7 @@ function createTimeline() {
     //logo:https://drive.google.com/file/d/1UIrZLRstP3Tq708Uf50uX1YAlOCN9QdW/view?usp=share_link
     var imgObject;
     imgObject = document.getElementById("logo");
-    ctx.drawImage(imgObject, canvasWidth - 50, 5, 50, 18);
+    if (imgObject?.naturalWidth) ctx.drawImage(imgObject, canvasWidth - 50, 5, 50, 18);
     //filename
     ctx.fillStyle = "Black"
     ctx.font = '12px sans-serif';

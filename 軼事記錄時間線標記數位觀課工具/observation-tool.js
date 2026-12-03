@@ -130,11 +130,12 @@ const obsPreferences = ObservationRecovery.preferences("ATC");
     
     this.clear = function(skipConfirmation) {
        var elem = document.getElementById("bM");
-      if(skipConfirmation !== true && !confirm('Are you sure? Clear data and reset timer.')) return;
+      if(skipConfirmation !== true && !confirm('確定清除本次紀錄與本機暫存？這個動作無法復原。')) return;
       ticker.stop();
       $("#bM").removeClass("btn-warning");
       $("#bM").addClass("btn-primary");
-      elem.innerHTML = "Start";
+      elem.textContent = "開始觀課";
+      elem.disabled = false;
       $("#bM").removeClass("disabled");
       masterRunning = false;
       //stopAll();
@@ -143,7 +144,7 @@ const obsPreferences = ObservationRecovery.preferences("ATC");
       document.getElementById("recordText").value = "";
       document.getElementById("divTable").innerHTML = "";
       document.getElementById("recordTime").innerHTML = "00:00:00";
-      document.getElementById("startRecord").innerHTML = "輸入";
+      document.getElementById("startRecord").innerHTML = "寫一筆記錄";
       $("#startRecord").addClass("disabled");
       $("#sendRecord").addClass("disabled");
       document.getElementById("recordText").disabled = true;
@@ -169,7 +170,6 @@ const obsPreferences = ObservationRecovery.preferences("ATC");
   // Define the work to be done
   var doWork = function() {
     ++ticks;
-    console.log(ticks); // time goes up
     var minutes = Math.floor(ticks/60);
     var seconds = ticks - (60*minutes);
     if (seconds.toString().length < 2){seconds = '0' + seconds.toString()}
@@ -193,15 +193,21 @@ const obsPreferences = ObservationRecovery.preferences("ATC");
       $("#bM").addClass("btn-warning");
       $("#startRecord").removeClass("disabled");
       
-      elem.innerHTML = "Stop";
+      elem.textContent = "結束觀課";
       masterRunning = true;
       startTime = Date.now();
     } else {
+      if (readyToRecord && document.getElementById("recordText").value.trim()) {
+        alert("還有一筆未送出的草稿。請先送出紀錄，或清空草稿再結束。");
+        document.getElementById("recordText").focus();
+        return;
+      }
       ticker.stop();
       $("#bM").removeClass("btn-warning");
       $("#bM").addClass("btn-primary");
       $("#bM").addClass("disabled");
-      elem.innerHTML = "Finish";
+      elem.textContent = "已結束";
+      elem.disabled = true;
       masterRunning = false;
       
       $("#sendRecord").addClass("disabled");
@@ -270,16 +276,18 @@ const obsPreferences = ObservationRecovery.preferences("ATC");
     }
   }*/
 $(document).keydown(function(e){
+    if (e.originalEvent?.isComposing || document.getElementById("obs-original").inert) return;
     if(masterRunning && e.ctrlKey && e.which === 13) {
         $("#startRecord").click();
         e.preventDefault();
     }
 });
 $("#recordText").keydown(function(e){
+    if (e.originalEvent?.isComposing || document.getElementById("obs-original").inert) return;
     if(e.shiftKey && e.which === 13){
         $("#sendRecord").click();
         e.preventDefault();
-    }else if(e.ctrlKey && e.which === 65){
+    }else if(e.ctrlKey && e.shiftKey && e.which === 84){
         $("#inserTime").click();
         e.preventDefault();
     }
@@ -287,7 +295,7 @@ $("#recordText").keydown(function(e){
 
   function startRecord(input){
     if(!masterRunning){
-      alert("Please start the timer first.")
+      alert("請先開始觀課。")
       return;
     }
     nowTimeTicks = ticks;
@@ -306,12 +314,12 @@ $("#recordText").keydown(function(e){
   }
   function sendRecord(input){
     if(!masterRunning){
-      alert("Please start the timer first.")
+      alert("請先開始觀課。")
       return;
     }
     if(readyToRecord){
       readyToRecord = false;
-      document.getElementById("startRecord").innerHTML = "輸入";
+      document.getElementById("startRecord").innerHTML = "寫一筆記錄";
       var recordText = '"'+document.getElementById("recordText").value.replace(/"/g,'""')+'"';
       data.push([nowTimeTicks,ticks,recordText]);
       $("#sendRecord").addClass("disabled");
@@ -349,7 +357,7 @@ $("#recordText").keydown(function(e){
   function getData(){
     // 檢查資料有效性
     if (!data || data.length === 0) {
-        alert("There is no data.");
+        alert("還沒有已送出的紀錄。");
         return;
     }
 
@@ -387,7 +395,7 @@ $("#recordText").keydown(function(e){
     XLSX.writeFile(workbook, fullFilename);
 }
     /* if(data.length == 0){
-      alert("There is no data.");
+      alert("還沒有已送出的紀錄。");
       return;
     }
     dataT = data;
@@ -427,32 +435,6 @@ $("#recordText").keydown(function(e){
   } */
     
 
-  // Get the modal
-  var modal = document.getElementById('myModal');
-
-  // Get the button that opens the modal
-  var btn = document.getElementById("infoButton");
-
-  // Get the <span> element that closes the modal
-  var span = document.getElementsByClassName("close")[0];
-
-  // When the user clicks the button, open the modal 
-  btn.onclick = function() {
-    modal.style.display = "block";
-  }
-
-  // When the user clicks on <span> (x), close the modal
-  span.onclick = function() {
-    modal.style.display = "none";
-  }
-
-  // When the user clicks anywhere outside of the modal, close it
-  window.onclick = function(event) {
-    if (event.target == modal) {
-      modal.style.display = "none";
-    }
-    
-  }
   /*
   function saveButtons() {
     var  buttonNames = [];
@@ -483,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const draft = el("recordText");
     const template = el("obs-template");
     function showRecordControls(enabled) {
-        $("#startRecord").toggleClass("disabled", !enabled).text(readyToRecord ? "更新記錄時間" : "輸入");
+        $("#startRecord").toggleClass("disabled", !enabled).text(readyToRecord ? "更新記錄時間" : "寫一筆記錄");
         $("#inserTime, #sendRecord").toggleClass("disabled", !enabled || !readyToRecord);
         draft.disabled = !enabled || !readyToRecord;
     }
@@ -493,6 +475,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (readyToRecord && !draft.value && template.value) draft.value = template.value;
     };
     el('filename').addEventListener('input', () => { filename = el('filename').value; });
+    const original = el("obs-original");
+    const mainButton = el("bM");
+    const resume = el("obs-resume");
+    const actions = [el("startRecord"), el("inserTime"), el("sendRecord")];
+    function renderControls() {
+        const paused = original.inert;
+        for (const button of actions) button.disabled = paused || button.classList.contains("disabled");
+        mainButton.disabled = paused || mainButton.classList.contains("disabled");
+        const writing = masterRunning && readyToRecord && !paused;
+        document.body.dataset.writing = String(writing);
+        const text = `已送出 ${data.length} 筆紀錄`;
+        if (el("atc-count").textContent !== text) el("atc-count").textContent = text;
+    }
+    const stateObserver = new MutationObserver(renderControls);
+    stateObserver.observe(original, {attributes: true, attributeFilter: ["inert"]});
+    for (const button of [...actions, mainButton]) {
+        stateObserver.observe(button, {attributes: true, attributeFilter: ["class"]});
+    }
+    const viewport = window.visualViewport;
+    function fitKeyboard() {
+        const offset = viewport && Math.abs(viewport.scale - 1) < .05
+            ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+            : 0;
+        document.documentElement.style.setProperty("--keyboard-offset", offset + "px");
+    }
+    if (viewport) {
+        viewport.addEventListener("resize", fitKeyboard);
+        viewport.addEventListener("scroll", fitKeyboard);
+        fitKeyboard();
+    }
     ObservationRecovery.install("ATC", {
         config: () => ({template: template.value}),
         validConfig: c => obj(c) && str(c.template),
@@ -510,7 +522,8 @@ document.addEventListener("DOMContentLoaded", () => {
             draft.value = s.draft;
             masterRunning = phase === "active";
             const main = el("bM");
-            main.textContent = masterRunning ? "Stop" : "Finish";
+            main.textContent = masterRunning ? "結束觀課" : "已結束";
+            main.disabled = !masterRunning;
             main.classList.toggle("disabled", !masterRunning);
             main.classList.toggle("btn-warning", masterRunning);
             el("MasterTime").textContent = clock(ticks);
@@ -519,4 +532,9 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         resume: () => ticker.start()
     });
+    resume.addEventListener("click", () => {
+        renderControls();
+        (readyToRecord ? draft : mainButton).focus();
+    });
+    renderControls();
 });

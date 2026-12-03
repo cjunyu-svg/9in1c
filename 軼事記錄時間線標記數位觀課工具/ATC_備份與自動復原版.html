@@ -1,11 +1,11 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="zh-TW" lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 
 <head>
     <link href="../img/LOGO.png" rel="icon" type="image/gif" />
-    <title>ATC-DOT(Anecdotal timeline coding digital observation tool)</title>
+    <title>ATC 軼事記錄｜數位觀課工具</title>
     <meta http-equiv="content-type" content="text/html;charset=utf-8" />
-    <meta name="viewport" content="width=device-width">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="generator" content="Geany 1.32" />
     <!-- Add icon library -->
     <link rel="stylesheet" href="./vendor/cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -20,22 +20,71 @@
 
     <!-- SheetJS library-->
     <script src="./vendor/cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
-<style>html,body,.obs-panel,.mymodal{overscroll-behavior-y:contain}.obs-tools{padding:3.2rem .6rem 0}.obs-settings{position:absolute;top:8px;left:8px;z-index:4}.obs-toggle{display:grid;place-items:center;width:44px;height:44px;cursor:pointer;list-style:none;font-size:1.25rem;color:#495057}.obs-toggle::-webkit-details-marker{display:none}.obs-toggle::marker{content:""}.obs-panel{background:white;width:min(31rem,calc(100vw - 16px));max-height:calc(100vh - 65px);overflow:auto;box-shadow:0 4px 12px #0003}.obs-settings ~ #obs-original #exchangeButton{left:57px}#obs-original[inert]{opacity:.75}</style>
+<link rel="stylesheet" href="atc-mobile.css?v=20261203">
 <link rel="stylesheet" href="../tool-design.css">
 </head>
 
 
-<body>
-<details class="obs-settings">
-    <summary id="obs-gear" class="obs-toggle" title="觀課設定" aria-label="開啟或收合觀課設定">
-        <i class="fa fa-cog" aria-hidden="true"></i>
-    </summary>
-    <section class="obs-panel border rounded p-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2 class="fs-5">觀課設定</h2>
-            <button type="button" class="btn-close p-2" aria-label="關閉設定"
-                onclick="this.closest('details').open = false; document.getElementById('obs-gear').focus()"></button>
+<body class="atc-page">
+<main class="atc-shell">
+    <header class="atc-header">
+        <a href="../index.html">← 回觀課工具首頁</a>
+        <h1>ATC 軼事記錄</h1>
+        <p>記下師生對話、學生反應或關鍵事件，以及它們發生的時間。</p>
+    </header>
+    <div class="atc-timer">
+        <span class="atc-clock"><span class="atc-clock-label">觀課計時</span><strong id="MasterTime">00:00</strong></span>
+        <button type="button" class="btn btn-primary" id="bM" onclick="masterStartStop()">開始觀課</button>
+        <button type="button" class="btn btn-primary" id="obs-resume" hidden>繼續計時</button>
+    </div>
+    <p id="obs-status" role="status">開始觀課後會自動暫存。</p>
+
+    <div id="obs-original">
+        <section class="atc-card" aria-labelledby="record-heading">
+            <h2 id="record-heading">觀課記錄</h2>
+            <div id="divRecordTime">本筆標記時間 <span id="recordTime">00:00:00</span></div>
+            <label for="recordText" class="visually-hidden">觀課文字</label>
+            <textarea id="recordText" class="form-control" rows="4" disabled placeholder="按「開始觀課」後，再按「寫一筆記錄」"></textarea>
+            <div class="atc-actions">
+                <button type="button" id="startRecord" class="btn btn-outline-primary disabled" onclick="startRecord()">寫一筆記錄</button>
+                <button type="button" id="inserTime" class="btn btn-outline-secondary disabled" onclick="inserTime()">插入時間</button>
+                <button type="button" id="sendRecord" class="btn btn-primary disabled" onclick="sendRecord()">送出紀錄</button>
+            </div>
+            <p id="atc-count" role="status">已送出 0 筆紀錄</p>
+        </section>
+
+        <section class="atc-card" aria-labelledby="results-heading">
+            <h2 id="results-heading">查看與下載成果</h2>
+            <label for="filename" class="form-label">下載檔案名稱</label>
+            <input class="form-control" type="text" id="filename">
+            <div class="atc-export">
+                <button type="button" class="btn btn-outline-primary" onclick="createTimeline()">顯示時間軸</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="saveTimeline()">下載圖片</button>
+                <button type="button" class="btn btn-primary" onclick="getData()">下載 Excel</button>
+            </div>
+            <div id="divTimeline"></div>
+            <div id="divTable"></div>
+        </section>
+        <details class="atc-card atc-clear">
+            <summary>清除本次紀錄</summary>
+            <p>清除後會移除目前觀課紀錄及本機暫存。需要保留時，請先下載 JSON 備份。</p>
+            <button type="button" class="btn btn-outline-danger" onclick="ticker.clear();" id="resetStop">清除本次紀錄…</button>
+        </details>
+    </div>
+    <section class="atc-card atc-backup" aria-labelledby="backup-heading">
+        <h2 id="backup-heading">備份與續記（JSON）</h2>
+        <p>自動暫存只保留在這個瀏覽器。正式觀課後，請下載備份；換裝置時可匯回原紀錄。</p>
+        <div class="atc-export">
+            <button type="button" class="btn btn-outline-primary" id="obs-download" disabled>下載觀課備份</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-import">匯回觀課備份</button>
+            <input type="file" id="obs-file" accept=".json,application/json" hidden>
         </div>
+    </section>
+<details class="atc-card obs-settings">
+    <summary id="obs-gear" class="obs-toggle" >
+        觀課設定
+    </summary>
+    <section class="obs-panel">
         <label for="obs-template" class="form-label">文字紀錄範本</label>
         <textarea id="obs-template" class="form-control mb-2" rows="3"></textarea>
         <button type="button" class="btn btn-outline-primary mb-2" id="obs-save">儲存目前設定</button>
@@ -54,53 +103,37 @@
         <p id="obs-notice" class="small mt-2 mb-0" role="status"></p>
     </section>
 </details>
-<div class="obs-tools text-center">
-    <div id="obs-status" class="small mb-2" role="status">開始觀課後會自動暫存。</div>
-    <div class="d-flex flex-wrap justify-content-center gap-2">
-        <button type="button" class="btn btn-outline-secondary" id="obs-download" disabled>下載觀課備份</button>
-        <button type="button" class="btn btn-outline-secondary" id="obs-import">匯回觀課備份</button>
-        <button type="button" class="btn btn-primary" id="obs-resume" hidden>繼續計時（Resume）</button>
-        <input type="file" id="obs-file" accept=".json,application/json" hidden>
-    </div>
-</div>
-<div id="obs-original">
-    <button class="infoButton" id="infoButton"><i class="fa fa-info-circle"></i></button>
-    <!-- The Modal -->
-    <div id="myModal" class="mymodal">
-        <!-- Modal content -->
-        <div class="mymodal-content">
-            <div class="mymodal-header">
-                <span class="close">&times;</span>
-                <h2>軼事記錄時間線標記數位觀課工具<br>（Anecdotal timeline coding digital observation tool）</h2>
-            </div>
-            <div class="mymodal-body">
-                <ul>
+
+    <details class="atc-card atc-about">
+        <summary>使用說明與授權</summary>
+        <p>依序點選「開始觀課」和「寫一筆記錄」，輸入觀察內容後按「送出紀錄」。</p>
+        <p><a href="授權與修改紀錄.html">本工具的署名與修改紀錄</a></p>
+        <ul>
                     <li>版本：ATC1.1</li>
-                    <li>簡介：</li>
+                    <li>簡介：
                     <p>本程式基於赫爾辛基大學的Miikka Turkkila研究員所開發的開源程式轉製而成1.0版，程式網址：
                         <a href="https://bit.ly/atcdot1">https://bit.ly/atcdot1</a>，再依教師社群測試和運用結果，修改成本1.1版。
-                    </p>
+                    </p></li>
                     <li>使用說明：（可參閱此<a
                             href="https://docs.google.com/presentation/d/1isseZykshfq5tnNVhbSkRiHfAa62zmE_/edit"
-                            target="_blank">連結</a>）</li><br>
-                    <li>授權說明：</li>
+                            target="_blank">連結</a>）</li>
+                    <li>授權說明：
                     <p>
                         「軼事記錄時間線標記數位觀課工具」由國立臺灣師範大學製作，以創用CC姓名標示-非商業性-相同方式分享4.0國際授權條款釋出。（<a
                             href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant"
                             target="_blank">https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant</a>）
-                    </p>
-                    <li>文獻引用：</li>
+                    </p></li>
+                    <li>文獻引用：
                     <p>
                         國立臺灣師範大學(2024)。軼事記錄時間線標記數位觀課工具(1.1版)。113年中小學教師專業發展人才培訓輔導計畫。<br>
                         National Taiwan Normal University(2024). Anecdotal timeline coding digital observation
                         tool(1.1version). The training and counseling plan for primary and secondary school
                         teachersprofessional development at 2024.
-                    </p>
+                    </p></li>
                     <li>本ATC1.1數位工具，在測試與試用後，將開放開源程式。</li>
-                    <img id="logo" width="200" src="../img/LOGO.png" alt="logo" />
                 </ul>
-            </div>
-            <div class=" mymodal-footer">
+            <div class="atc-credits">
+                <img id="logo" width="150" src="../img/LOGO.png" alt="原作標誌">
                 <h4><a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>
                     計畫主持人：張民杰&emsp;程式協作：楊智翔
                 </h4>This work is licensed under a <a rel="license"
@@ -108,77 +141,11 @@
                     Attribution-NonCommercial-ShareAlike
                     4.0 International License</a>
             </div>
-        </div>
-    </div>
-
-    <div class="container">
-        <div class="d-flex justify-content-center pt-4">
-            <div class="d-flex align-items-center">
-                <button class="btn btn-primary btn-lg px-4 fs-2" id="bM" value="Start"
-                    onclick="masterStartStop()">Start</button>
-            </div>
-            <div class="p-3">
-                <span class="fs-2" id="MasterTime">00:00</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <button class="btn btn-secondary btn-lg px-4 fs-2" onclick="ticker.clear();"
-                    id="resetStop">Reset</button>
-            </div>
-        </div>
-        <hr>
-        <div class="d-flex row justify-content-center" id="divText">
-            <div class="d-flex row justify-content-center">
-                <div class="col-auto">
-                    <button id="startRecord" class="btn btn-success fs-4 mb-2 disabled"
-                        onclick="startRecord()">輸入</button>
-                </div>
-                <div class="col-auto">
-                    <button id="inserTime" class="btn btn-info fs-4 mb-2 disabled" onclick="inserTime()">插入時間標記</button>
-                </div>
-                <div class="col-auto"> <button id="sendRecord" class="btn btn-danger fs-4 mb-2 disabled"
-                        onclick="sendRecord()">送出</button>
-                </div>
-            </div>
-            <textarea id="recordText" class="col-8" disabled="true" placeholder="點擊「輸入」後開始記錄..."></textarea>
-        </div>
-
-        <div id="divRecordTime" class="d-flex row justify-content-center">
-            <span class="col-auto fs-2">記錄時間</span>
-            <span class="col-auto fs-2" id="recordTime">00:00:00</span>
-        </div>
-        <hr>
-        <div class="d-flex justify-content-center align-items-center py-2 flex-wrap btn-group">
-            <div class="d-flex align-items-center">
-                <button class="btn btn-secondary m-1 fs-4 " onclick="createTimeline()">Show timeline</button>
-            </div>
-            <div class="form-floating m-1" id="input-group">
-                <input class="form-control" type="text" id="filename" placeholder="Filename">
-                <label for="filename">Filename</label>
-            </div>
-            <div class="d-flex align-items-center">
-                <button class="btn btn-secondary m-1 fs-4 " onclick="saveTimeline()">Save as image</button>
-            </div>
-            <div class="d-flex align-items-center">
-                <button class="btn btn-secondary m-1 fs-4 " onclick="getData()"><i class="fa fa-download"></i> Download
-                    xlsx-file</button>
-            </div>
-        </div>
-        <br>
-        <div id="divTimeline" class="d-flex justify-content-center mb-2">
-        </div>
-        <br>
-        <div id="divTable" class="row justify-content-center">
-        </div>
-    </div>
-    <br>
-
-    <!-- <?!= HtmlService.createHtmlOutputFromFile('timerATC.js').getContent()?>
-    <?!= HtmlService.createHtmlOutputFromFile('timeline.js').getContent()?> -->
-    <script src="../observation-recovery.js"></script>
-    <script src="observation-graph.js"></script>
-    <script src="observation-tool.js"></script>
-
-</div>
+    </details>
+    <footer>原作：國立臺灣師範大學 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a></footer>
+</main>
+<script src="../observation-recovery.js"></script>
+<script src="observation-graph.js?v=20261203"></script>
+<script src="observation-tool.js?v=20261203"></script>
 </body>
-
 </html>
