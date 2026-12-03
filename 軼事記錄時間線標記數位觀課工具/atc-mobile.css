@@ -42,7 +42,7 @@ html,body{overscroll-behavior-y:contain}
 @media(max-width:640px){
   .atc-page .atc-shell{padding-top:.45rem}
   .atc-header p{font-size:.93rem}
-  .atc-timer{padding-inline:.65rem}
+  .atc-timer{padding-inline:.65rem;top:var(--visual-top,0px)}
   .atc-clock{gap:.45rem}
   .atc-actions .btn{font-size:.89rem;padding-inline:.35rem}
   .atc-page[data-writing="true"] .atc-shell{padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}

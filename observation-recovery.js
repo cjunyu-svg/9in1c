@@ -60,6 +60,48 @@ const ObservationRecovery = (() => {
         document.addEventListener("touchcancel", end, {passive: true});
     }
 
+    function confirmReplace(fileName, backupCurrent) {
+        const dialog = document.createElement("dialog");
+        const explanation = "匯入這個備份會取代目前的觀課紀錄。";
+        if (typeof dialog.showModal !== "function") {
+            if (window.confirm(explanation + "要先下載目前的紀錄嗎？")) backupCurrent();
+            return Promise.resolve(window.confirm(explanation + "確定要匯入嗎？"));
+        }
+        dialog.className = "obs-file-import";
+        dialog.setAttribute("aria-labelledby", "obs-import-title");
+        dialog.setAttribute("aria-describedby", "obs-import-description");
+        dialog.innerHTML = `<h2 id="obs-import-title">要取代目前的紀錄嗎？</h2>
+            <p id="obs-import-description"></p>
+            <p data-backup-message role="status"></p>
+            <form method="dialog" class="obs-file-dialog-actions">
+                <button type="button" data-backup-current class="btn btn-outline-primary">先備份目前紀錄</button>
+                <button type="submit" value="replace" class="btn btn-danger">取代並匯入</button>
+                <button type="submit" value="cancel" class="btn btn-outline-secondary" autofocus>取消</button>
+            </form>`;
+        dialog.querySelector("#obs-import-description").textContent =
+            explanation + " 檔案：" + fileName;
+        const notice = dialog.querySelector("[data-backup-message]");
+        dialog.querySelector("[data-backup-current]").onclick = () => {
+            try {
+                notice.textContent = backupCurrent()
+                    ? "已交給瀏覽器下載。確認檔案已保存後，再按「取代並匯入」。"
+                    : "目前沒有可下載的紀錄。";
+            } catch (error) {
+                notice.textContent = "備份無法啟動，建議先取消匯入。";
+            }
+        };
+        return new Promise(resolve => {
+            dialog.returnValue = "cancel";
+            dialog.addEventListener("close", () => {
+                const replace = dialog.returnValue === "replace";
+                dialog.remove();
+                resolve(replace);
+            }, {once: true});
+            document.body.append(dialog);
+            dialog.showModal();
+        });
+    }
+
     function install(tool, adapter) {
         const prefix = "observation." + tool + ".";
         const sessionKey = prefix + "session.v1";
@@ -72,6 +114,7 @@ const ObservationRecovery = (() => {
         const nameField = el("obs-name");
         const download = el("obs-download");
         const upload = el("obs-file");
+        const importStatus = el("obs-import-status");
         const resume = el("obs-resume");
         const original = el("obs-original");
         let lastSession = null;
@@ -225,30 +268,41 @@ const ObservationRecovery = (() => {
             setStatus("已繼續計時。");
             save();
         };
-        download.onclick = () => {
+        function downloadSession(beforeImport = false) {
             const current = session();
-            if (!current) return;
+            if (!current) return false;
             const name = current.filename.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, "-") || "觀課";
             const url = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], {type: "application/json"}));
             const link = document.createElement("a");
             link.href = url;
-            link.download = tool + "_" + name + "_觀課備份.json";
+            link.download = tool + "_" + name + (beforeImport ? "_匯入前備份.json" : "_觀課備份.json");
             document.body.appendChild(link);
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 30000);
-        };
+            return true;
+        }
+        download.onclick = () => downloadSession();
         el("obs-import").onclick = () => upload.click();
         upload.onchange = async () => {
             const file = upload.files[0];
             upload.value = "";
             if (!file) return;
+            if (importStatus) importStatus.textContent = "";
             try {
                 const saved = parse(await file.text());
-                if (!confirmed("匯回備份會取代目前的觀課記錄。確定要繼續嗎？")) return;
+                if (session() && !(await confirmReplace(file.name, () => downloadSession(true)))) {
+                    if (importStatus) importStatus.textContent = "已取消匯入，原紀錄未變更。";
+                    return;
+                }
                 restore(saved, true);
+                if (importStatus) importStatus.textContent = saved.phase === "active"
+                    ? "已匯入紀錄。請按上方的「繼續計時」接續。"
+                    : "已匯入紀錄，可以下載成果。";
             } catch (error) {
-                setStatus("匯回失敗，請選擇這個工具匯出的 JSON 備份。");
+                const text = "匯入失敗，請選擇這個工具匯出的 JSON 備份。";
+                if (importStatus) importStatus.textContent = text;
+                else setStatus(text);
                 console.error(error);
             }
         };
@@ -277,10 +331,10 @@ const ObservationRecovery = (() => {
                 if (adapter.validConfig(config)) adapter.apply(config);
             }
         } catch (error) {
-            setStatus("無法讀取暫存。若有手動備份，可用「匯回觀課備份」。");
+            setStatus("無法讀取暫存。若有手動備份，可用「匯入觀課備份」。");
             console.error(error);
         }
     }
 
-    return {el, all, values, str, num, bool, obj, list, clock, copy, escape, preferences, install};
+    return {el, all, values, str, num, bool, obj, list, clock, copy, escape, preferences, install, confirmReplace};
 })();

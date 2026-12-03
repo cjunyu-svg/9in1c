@@ -1,0 +1,23 @@
+/* Consistent ways to return to a session or export classroom results. */
+.obs-file-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem .65rem;margin:0 auto .55rem;max-width:55rem}
+.obs-file-nav a,.obs-file-nav .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .7rem;border-radius:.55rem}
+.obs-file-nav a{border:1px solid #a9cbc4;background:#fff;color:#165c53;font-weight:650}
+.obs-file-nav [hidden]{display:none!important}
+.obs-file-card{display:block;margin:.85rem auto;border:1px solid #cbdedb;border-radius:.85rem;padding:.9rem;background:#fff;min-width:0}
+.obs-file-card.obs-file-standalone{width:min(calc(100% - 1.5rem),55rem)}
+.obs-file-card h2{font-size:1.17rem;line-height:1.35;font-weight:700;margin:0 0 .4rem}
+.obs-file-card p{font-size:.92rem;line-height:1.5;color:#415e65;margin:0 0 .5rem}
+.obs-file-card .btn,.obs-file-card label.btn{min-height:44px}
+.obs-file-card .obs-file-buttons{display:flex;flex-wrap:wrap;gap:.4rem}
+.obs-file-card label.btn{display:inline-flex;align-items:center}
+.obs-file-import{width:min(calc(100% - 1.5rem),32rem);padding:1rem;border:1px solid #b2cac5;border-radius:.85rem;background:#fff;color:#203f45}
+.obs-file-import::backdrop{background:#162e35a0}
+.obs-file-import h2{font-size:1.25rem;font-weight:700;margin:0 0 .5rem}
+.obs-file-import p{margin:0 0 .65rem;overflow-wrap:anywhere}
+.obs-file-import .obs-file-dialog-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.obs-file-import button{min-height:44px}
+.obs-file-import [data-backup-message]:empty{display:none}
+.atc-page .obs-file-card{scroll-margin-top:4.5rem}
+.atc-page .obs-file-nav{justify-content:flex-start;margin:.45rem 0 .85rem}
+.obs-settings ~ #obs-original #exchangeButton{top:8px;right:auto;min-width:44px;min-height:44px}
+.obs-file-card .obs-file-status:empty{display:none}

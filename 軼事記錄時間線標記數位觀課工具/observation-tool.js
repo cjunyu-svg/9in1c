@@ -499,6 +499,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
             : 0;
         document.documentElement.style.setProperty("--keyboard-offset", offset + "px");
+        const top = viewport && Math.abs(viewport.scale - 1) < .05
+            ? Math.max(0, viewport.offsetTop) : 0;
+        document.documentElement.style.setProperty("--visual-top", top + "px");
     }
     if (viewport) {
         viewport.addEventListener("resize", fitKeyboard);

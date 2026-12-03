@@ -711,17 +711,20 @@ function dtcRestoreLocal() {
             ? "已復原上次記錄，計時已暫停。按 Resume 繼續。"
             : "已復原已停止的記錄，可以下載結果。";
     } catch (error) {
-        dtcStatus.textContent = "無法讀取自動暫存。若有備份，可用「匯回觀課備份」復原。";
+        dtcStatus.textContent = "無法讀取自動暫存。若有備份，可用「匯入觀課備份」復原。";
     }
 }
 
-dtcExport.addEventListener("click", () => {
-    if (!dtcHasSession()) return;
+function dtcDownloadBackup(beforeImport = false) {
+    if (!dtcHasSession()) return false;
     const backupName = dtcFilename.value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-") || "觀課";
     const backup = new Blob([JSON.stringify(dtcSnapshot(), null, 2)], {type: "application/json"});
-    saveAs(backup, "DTC_" + backupName + "_觀課備份.json");
+    saveAs(backup, "DTC_" + backupName + (beforeImport ? "_匯入前備份.json" : "_觀課備份.json"));
     dtcBackupStatus.textContent = "已交給瀏覽器下載。";
-});
+    return true;
+}
+dtcExport.addEventListener("click", () => dtcDownloadBackup());
+document.getElementById("dtcImportPick").onclick = () => dtcImport.click();
 
 dtcImport.addEventListener("change", async () => {
     const file = dtcImport.files[0];
@@ -729,7 +732,7 @@ dtcImport.addEventListener("change", async () => {
     dtcImport.value = "";
     try {
         const saved = dtcParseSnapshot(await file.text());
-        if (dtcHasSession() && !confirm("匯回備份會取代目前的觀課紀錄。確定要繼續嗎？")) {
+        if (dtcHasSession() && !(await ObservationRecovery.confirmReplace(file.name, () => dtcDownloadBackup(true)))) {
             dtcBackupStatus.textContent = "已取消匯回。";
             return;
         }

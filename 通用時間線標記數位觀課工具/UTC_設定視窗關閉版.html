@@ -56,6 +56,7 @@
     </style>
 
 <link rel="stylesheet" href="../tool-design.css">
+<link rel="stylesheet" href="../observation-files.css?v=20261203b">
 </head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X3SJGR1Q8K"></script>
@@ -130,8 +131,9 @@
                 <button class="btn btn-danger btn-lg px-4 fs-2" onclick="ticker.clear();">Reset</button>
             </div>
         </div>
+        <nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-backup">備份與續記</a><a href="#obs-results">成果下載</a></nav>
         <div id="sessionStatus" class="small text-muted text-center" role="status" aria-live="polite">
-            記錄開始後會自動暫存於此瀏覽器；按 Reset 可清除。
+            記錄開始後會自動暫存於此瀏覽器。
         </div>
         <details id="presetMenu" class="preset-menu" aria-label="按鈕設定管理">
             <summary class="preset-toggle" aria-label="開啟或收合按鈕設定" title="按鈕設定">
@@ -179,6 +181,13 @@
             </div>
         </div>
         <hr>
+<section id="obs-backup" class="obs-file-card" aria-labelledby="obs-backup-title">
+<h2 id="obs-backup-title">備份與續記</h2>
+<p>這個工具僅支援同一瀏覽器自動暫存與復原，沒有 JSON 備份或匯入功能。需保留查看用的檔案，請至 <a href="#obs-results">成果下載</a> 儲存 Excel 或圖片；成果檔無法匯回續記。</p>
+</section>
+<section id="obs-results" class="obs-file-card" aria-labelledby="obs-results-title">
+<h2 id="obs-results-title">成果下載</h2>
+<p id="obs-result-format">可下載：紀錄 Excel（.xlsx）、時間軸圖片（.png）。</p>
         <div class="d-flex justify-content-center align-items-center py-2 flex-wrap btn-group" id="divOperate">
             <div class="d-flex align-items-center">
                 <button class="btn btn-secondary fs-4 m-1 disabled" onclick="createTimeline()">Show result</button>
@@ -195,13 +204,14 @@
                     Download xlsx-file</button>
             </div>
         </div>
+</section>
         <br>
         <div id="divTimeline" class="d-flex justify-content-center mb-2">
         </div>
     </div>
 
     <script src="graph.js"></script>
-    <script src="utc_名稱修正版.js"></script>
+    <script src="utc_名稱修正版.js?v=20261203b"></script>
 
     </script>
     <script>

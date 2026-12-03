@@ -62,6 +62,7 @@
         html, body, .preset-panel, .mymodal { overscroll-behavior-y: contain; }
     </style>
 <link rel="stylesheet" href="../tool-design.css">
+<link rel="stylesheet" href="../observation-files.css?v=20261203b">
 </head>
 <body>
 <details id="presetMenu" class="preset-menu" aria-label="按鈕設定管理">
@@ -155,15 +156,8 @@
                 <button class="btn btn-danger btn-lg px-4 fs-2" id="resetStop" onclick="resetStop();">Reset</button>
             </div>
         </div>
-        <div class="text-center my-2">
-            <p id="dtcSaveStatus" class="small mb-2" role="status">開始觀課後，記錄會自動暫存在此瀏覽器。</p>
-            <div class="d-flex flex-wrap gap-2 justify-content-center">
-                <button id="dtcExportBackup" class="btn btn-outline-secondary" type="button" disabled>下載觀課備份</button>
-                <label for="dtcImportBackup" class="btn btn-outline-secondary mb-0">匯回觀課備份</label>
-                <input id="dtcImportBackup" class="visually-hidden" type="file" accept=".json,application/json" aria-label="匯回觀課備份（JSON）">
-            </div>
-            <p id="dtcBackupStatus" class="small mt-2 mb-0" role="status"></p>
-        </div>
+<nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-backup">備份與續記</a><a href="#obs-results">成果下載</a></nav>
+<div id="dtcSaveStatus" class="small text-center" role="status">開始觀課後，記錄會自動暫存在此瀏覽器。</div>
         <hr>
         <div class="d-flex row justify-content-center" id="setting">
             <div id="infoDiv" class="d-flex row justify-content-center">
@@ -186,6 +180,19 @@
             </div>
         </div>
         <hr>
+<section id="obs-backup" class="obs-file-card" aria-labelledby="obs-backup-title">
+<h2 id="obs-backup-title">備份與續記（JSON）</h2>
+<p>使用 DTC 的 JSON 備份可換裝置續記；Excel、圖片與 ZIP 是成果，不可匯回。</p>
+<div class="obs-file-buttons">
+  <button id="dtcExportBackup" class="btn btn-outline-primary" type="button" disabled>下載觀課備份（JSON）</button>
+  <button id="dtcImportPick" class="btn btn-outline-secondary" type="button">匯入觀課備份（JSON）</button>
+  <input id="dtcImportBackup" type="file" accept=".json,application/json" hidden>
+</div>
+<p id="dtcBackupStatus" class="small mt-2" role="status"></p>
+</section>
+<section id="obs-results" class="obs-file-card" aria-labelledby="obs-results-title">
+<h2 id="obs-results-title">成果下載</h2>
+<p id="obs-result-format">可下載：時間線與文字紀錄 Excel（.xlsx）、時間軸圖片（.png）、整包（.zip）。</p>
         <div class="d-flex justify-content-center align-items-center py-2 flex-wrap btn-group" id="divOperate">
             <div class="d-flex align-items-center">
                 <button class="btn btn-secondary fs-4 m-1 disabled" onclick="createTimeline()">Show result</button>
@@ -215,13 +222,15 @@
                         class="fa fa-download"></i>Download csv-file</button>
             </div> -->
         </div>
+</section>
         <br>
         <div id="divTimeline" class="d-flex justify-content-center mb-2">
         </div>
     </div>
 
     <script src="graph.js"></script>
-    <script src="dtc-recovery.js"></script>
+    <script src="../observation-recovery.js?v=20261203b"></script>
+    <script src="dtc-recovery.js?v=20261203b"></script>
 
     <script>
         inptGen();

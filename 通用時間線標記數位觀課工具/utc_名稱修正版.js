@@ -177,7 +177,7 @@ function saveSession() {
         return true;
     } catch (error) {
         console.error("Could not save the current UTC session:", error);
-        setSessionStatus("自動暫存失敗，請立即下載 XLSX 備份");
+        setSessionStatus("自動暫存失敗，請先下載 Excel 成果；此檔不能匯回續記。");
         return false;
     }
 }
