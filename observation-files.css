@@ -23,7 +23,7 @@
 .obs-file-card .obs-file-status:empty{display:none}
 
 /* Backups are a panel within the existing settings, not a second main page. */
-[data-obs-settings-tabs] > summary{width:max-content;min-height:44px;padding:.4rem .65rem;display:inline-flex;align-items:center;border:1px solid #a9cbc4;border-radius:.55rem;color:#165c53;background:#fff;font-weight:650}
+[data-obs-settings-tabs] > summary{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #a9cbc4;border-radius:.55rem;color:#165c53;background:#fff;font-weight:650}
 [data-obs-settings-tabs]:not(.atc-card) :is(.obs-panel,.preset-panel){max-height:calc(100vh - 65px);max-height:calc(100dvh - 65px);overflow:auto}
 [data-obs-settings-tabs] [role=tabpanel][hidden]{display:none!important}
 .obs-settings-tabs{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 0 .55rem;margin:0 0 .75rem;border-bottom:1px solid #cbdedb}
@@ -33,5 +33,14 @@
 #obs-backup.obs-file-card{width:100%;border:0;border-radius:0;margin:0;padding:.15rem 0 0;background:transparent}
 .obs-panel-resume:has(> [hidden]){display:none}
 .obs-panel-resume{margin-top:.55rem}
-.obs-settings[data-obs-settings-tabs] ~ #obs-original #exchangeButton{left:104px}
+.obs-settings[data-obs-settings-tabs] ~ #obs-original #exchangeButton{left:57px}
 .atc-page:has(#obs-resume:not([hidden])) .atc-timer #bM{display:none}
+
+.obs-settings-gear{display:block;pointer-events:none}
+[data-obs-settings-tabs]>summary:hover,[data-obs-settings-tabs][open]>summary{background:#dfefec}
+[data-obs-settings-tabs]>summary:focus-visible{outline:3px solid #a75216;outline-offset:2px}
+.atc-header-tools{min-height:44px;padding-left:3.35rem}
+.atc-header-tools>a{display:inline-flex;align-items:center;min-height:44px}
+.atc-header-settings{position:absolute;inset:8px auto auto 8px;z-index:7}
+.atc-header-settings .obs-panel{width:min(31rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 72px);margin-top:.35rem;padding:.8rem;background:#fff;border:1px solid #cbdedb;border-radius:.85rem;box-shadow:0 4px 12px #0003;overflow:auto}
+@media(min-width:940px){.atc-header-tools{padding-left:0}}

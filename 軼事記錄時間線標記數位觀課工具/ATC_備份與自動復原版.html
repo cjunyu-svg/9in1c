@@ -22,28 +22,17 @@
     <script src="./vendor/cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="atc-mobile.css?v=20261203c">
 <link rel="stylesheet" href="../tool-design.css">
-<link rel="stylesheet" href="../observation-files.css?v=20261203c">
-<script src="../observation-settings-tabs.js?v=20261203c" defer></script>
+<link rel="stylesheet" href="../observation-files.css?v=20261203d">
+<script src="../observation-settings-tabs.js?v=20261203d" defer></script>
 </head>
 
 
 <body class="atc-page">
 <main class="atc-shell">
     <header class="atc-header">
-        <a href="../index.html">← 回觀課工具首頁</a>
-        <h1>ATC 軼事記錄</h1>
-        <p>記下師生對話、學生反應或關鍵事件，以及它們發生的時間。</p>
-    </header>
-    <div class="atc-timer">
-        <span class="atc-clock"><span class="atc-clock-label">觀課計時</span><strong id="MasterTime">00:00</strong></span>
-        <button type="button" class="btn btn-primary" id="bM" onclick="masterStartStop()">開始觀課</button>
-
-    </div>
-    <nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-results">成果下載</a> <button type="button" class="btn btn-outline-primary" id="obs-open-backup" hidden>前往設定續記</button></nav>
-    <p id="obs-status" role="status">開始觀課後會自動暫存。</p>
-
-<details data-obs-settings-tabs class="atc-card obs-settings">
-    <summary id="obs-gear" class="obs-toggle" >按鈕設定</summary>
+        <div class="atc-header-tools">
+<details data-obs-settings-tabs class="obs-settings atc-header-settings">
+    <summary id="obs-gear" class="obs-toggle" aria-label="按鈕設定" title="按鈕設定"><svg class="obs-settings-gear" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="9.23,5.30 10.49,4.91 10.26,2.15 13.74,2.15 13.51,4.91 14.77,5.30 15.95,5.92 17.74,3.81 20.19,6.26 18.08,8.05 18.70,9.23 19.09,10.49 21.85,10.26 21.85,13.74 19.09,13.51 18.70,14.77 18.08,15.95 20.19,17.74 17.74,20.19 15.95,18.08 14.77,18.70 13.51,19.09 13.74,21.85 10.26,21.85 10.49,19.09 9.23,18.70 8.05,18.08 6.26,20.19 3.81,17.74 5.92,15.95 5.30,14.77 4.91,13.51 2.15,13.74 2.15,10.26 4.91,10.49 5.30,9.23 5.92,8.05 3.81,6.26 6.26,3.81 8.05,5.92"/><circle cx="12" cy="12" r="3.25"/></svg></summary>
     <section class="obs-panel">
 <div role="tablist" aria-label="按鈕設定分頁" class="obs-settings-tabs">
   <button type="button" role="tab" id="obs-tab-controls" aria-selected="true" aria-controls="obs-panel-controls">按鈕設定</button>
@@ -81,6 +70,20 @@
 </section>
 </section>
 </details>
+        <a href="../index.html">← 回觀課工具首頁</a>
+        </div>
+        <h1>ATC 軼事記錄</h1>
+        <p>記下師生對話、學生反應或關鍵事件，以及它們發生的時間。</p>
+    </header>
+    <div class="atc-timer">
+        <span class="atc-clock"><span class="atc-clock-label">觀課計時</span><strong id="MasterTime">00:00</strong></span>
+        <button type="button" class="btn btn-primary" id="bM" onclick="masterStartStop()">開始觀課</button>
+
+    </div>
+    <nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-results">成果下載</a> <button type="button" class="btn btn-outline-primary" id="obs-open-backup" hidden>前往設定續記</button></nav>
+    <p id="obs-status" role="status">開始觀課後會自動暫存。</p>
+
+
 
     <div id="obs-original">
         <section class="atc-card" aria-labelledby="record-heading">

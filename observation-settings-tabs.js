@@ -35,6 +35,7 @@
     menu.addEventListener("keydown", event => {
         if (event.key !== "Escape" || !menu.open) return;
         menu.open = false;
+        select(0, false);
         summary.focus();
     });
     shortcut?.addEventListener("click", () => {
