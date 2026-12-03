@@ -21,3 +21,17 @@
 .atc-page .obs-file-nav{justify-content:flex-start;margin:.45rem 0 .85rem}
 .obs-settings ~ #obs-original #exchangeButton{top:8px;right:auto;min-width:44px;min-height:44px}
 .obs-file-card .obs-file-status:empty{display:none}
+
+/* Backups are a panel within the existing settings, not a second main page. */
+[data-obs-settings-tabs] > summary{width:max-content;min-height:44px;padding:.4rem .65rem;display:inline-flex;align-items:center;border:1px solid #a9cbc4;border-radius:.55rem;color:#165c53;background:#fff;font-weight:650}
+[data-obs-settings-tabs]:not(.atc-card) :is(.obs-panel,.preset-panel){max-height:calc(100vh - 65px);max-height:calc(100dvh - 65px);overflow:auto}
+[data-obs-settings-tabs] [role=tabpanel][hidden]{display:none!important}
+.obs-settings-tabs{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 0 .55rem;margin:0 0 .75rem;border-bottom:1px solid #cbdedb}
+.obs-settings-tabs button{background:#fff;color:#165c53;border:1px solid #a9cbc4;border-radius:.55rem;min-height:44px;padding:.45rem .65rem;font-weight:650}
+.obs-settings-tabs button[aria-selected=true]{background:#165c53;color:#fff;border-color:#165c53}
+.obs-settings-tabs button:focus-visible{outline:3px solid #a75216;outline-offset:2px}
+#obs-backup.obs-file-card{width:100%;border:0;border-radius:0;margin:0;padding:.15rem 0 0;background:transparent}
+.obs-panel-resume:has(> [hidden]){display:none}
+.obs-panel-resume{margin-top:.55rem}
+.obs-settings[data-obs-settings-tabs] ~ #obs-original #exchangeButton{left:104px}
+.atc-page:has(#obs-resume:not([hidden])) .atc-timer #bM{display:none}

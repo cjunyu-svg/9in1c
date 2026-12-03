@@ -20,9 +20,10 @@
 
     <!-- SheetJS library-->
     <script src="./vendor/cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="atc-mobile.css?v=20261203b">
+<link rel="stylesheet" href="atc-mobile.css?v=20261203c">
 <link rel="stylesheet" href="../tool-design.css">
-<link rel="stylesheet" href="../observation-files.css?v=20261203b">
+<link rel="stylesheet" href="../observation-files.css?v=20261203c">
+<script src="../observation-settings-tabs.js?v=20261203c" defer></script>
 </head>
 
 
@@ -36,10 +37,50 @@
     <div class="atc-timer">
         <span class="atc-clock"><span class="atc-clock-label">觀課計時</span><strong id="MasterTime">00:00</strong></span>
         <button type="button" class="btn btn-primary" id="bM" onclick="masterStartStop()">開始觀課</button>
-        <button type="button" class="btn btn-primary" id="obs-resume" hidden>繼續計時</button>
+
     </div>
-    <nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-backup">備份與續記</a><a href="#obs-results">成果下載</a></nav>
+    <nav class="obs-file-nav" aria-label="觀課檔案"><a href="#obs-results">成果下載</a> <button type="button" class="btn btn-outline-primary" id="obs-open-backup" hidden>前往設定續記</button></nav>
     <p id="obs-status" role="status">開始觀課後會自動暫存。</p>
+
+<details data-obs-settings-tabs class="atc-card obs-settings">
+    <summary id="obs-gear" class="obs-toggle" >按鈕設定</summary>
+    <section class="obs-panel">
+<div role="tablist" aria-label="按鈕設定分頁" class="obs-settings-tabs">
+  <button type="button" role="tab" id="obs-tab-controls" aria-selected="true" aria-controls="obs-panel-controls">按鈕設定</button>
+  <button type="button" role="tab" id="obs-tab-backup" aria-selected="false" aria-controls="obs-backup" tabindex="-1">備份與續記</button>
+</div>
+<div id="obs-panel-controls" role="tabpanel" aria-labelledby="obs-tab-controls">
+
+        <label for="obs-template" class="form-label">文字紀錄範本</label>
+        <textarea id="obs-template" class="form-control mb-2" rows="3"></textarea>
+        <button type="button" class="btn btn-outline-primary mb-2" id="obs-save">儲存目前設定</button>
+        <label class="form-label" for="obs-selected">已儲存的設定</label>
+        <select id="obs-selected" class="form-select mb-2"></select>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" id="obs-apply">套用設定</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-edit">重新命名</button>
+        </div>
+        <form id="obs-rename" class="mt-2" hidden>
+            <label for="obs-name" class="form-label">新的設定名稱</label>
+            <input id="obs-name" class="form-control mb-2" maxlength="100" required>
+            <button type="submit" class="btn btn-primary">儲存名稱</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-cancel">取消</button>
+        </form>
+        <p id="obs-notice" class="small mt-2 mb-0" role="status"></p>
+    </div>
+<section id="obs-backup" class="atc-card atc-backup obs-file-card" role="tabpanel" aria-labelledby="obs-tab-backup" hidden>
+        <h2>觀課備份（JSON）</h2>
+        <p>自動暫存只保留在這個瀏覽器。正式觀課後，請下載備份；換裝置時可匯回原紀錄。</p>
+        <div class="atc-export">
+            <button type="button" class="btn btn-outline-primary" id="obs-download" disabled>下載觀課備份（JSON）</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-import">匯入觀課備份（JSON）</button>
+            <input type="file" id="obs-file" accept=".json,application/json" hidden>
+        </div>
+        <p class="obs-file-status" id="obs-import-status" role="status"></p>
+    <div class="obs-panel-resume"><button type="button" class="btn btn-primary" id="obs-resume" hidden>繼續計時</button></div>
+</section>
+</section>
+</details>
 
     <div id="obs-original">
         <section class="atc-card" aria-labelledby="record-heading">
@@ -74,39 +115,7 @@
             <button type="button" class="btn btn-outline-danger" onclick="ticker.clear();" id="resetStop">清除本次紀錄…</button>
         </details>
     </div>
-    <section id="obs-backup" class="atc-card atc-backup obs-file-card" aria-labelledby="backup-heading">
-        <h2 id="backup-heading">備份與續記（JSON）</h2>
-        <p>自動暫存只保留在這個瀏覽器。正式觀課後，請下載備份；換裝置時可匯回原紀錄。</p>
-        <div class="atc-export">
-            <button type="button" class="btn btn-outline-primary" id="obs-download" disabled>下載觀課備份（JSON）</button>
-            <button type="button" class="btn btn-outline-secondary" id="obs-import">匯入觀課備份（JSON）</button>
-            <input type="file" id="obs-file" accept=".json,application/json" hidden>
-        </div>
-        <p class="obs-file-status" id="obs-import-status" role="status"></p>
-    </section>
-<details class="atc-card obs-settings">
-    <summary id="obs-gear" class="obs-toggle" >
-        觀課設定
-    </summary>
-    <section class="obs-panel">
-        <label for="obs-template" class="form-label">文字紀錄範本</label>
-        <textarea id="obs-template" class="form-control mb-2" rows="3"></textarea>
-        <button type="button" class="btn btn-outline-primary mb-2" id="obs-save">儲存目前設定</button>
-        <label class="form-label" for="obs-selected">已儲存的設定</label>
-        <select id="obs-selected" class="form-select mb-2"></select>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-primary" id="obs-apply">套用設定</button>
-            <button type="button" class="btn btn-outline-secondary" id="obs-edit">重新命名</button>
-        </div>
-        <form id="obs-rename" class="mt-2" hidden>
-            <label for="obs-name" class="form-label">新的設定名稱</label>
-            <input id="obs-name" class="form-control mb-2" maxlength="100" required>
-            <button type="submit" class="btn btn-primary">儲存名稱</button>
-            <button type="button" class="btn btn-outline-secondary" id="obs-cancel">取消</button>
-        </form>
-        <p id="obs-notice" class="small mt-2 mb-0" role="status"></p>
-    </section>
-</details>
+
 
     <details class="atc-card atc-about">
         <summary>使用說明與授權</summary>
@@ -148,7 +157,7 @@
     </details>
     <footer>原作：國立臺灣師範大學 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a></footer>
 </main>
-<script src="../observation-recovery.js?v=20261203b"></script>
+<script src="../observation-recovery.js?v=20261203c"></script>
 <script src="observation-graph.js?v=20261203"></script>
 <script src="observation-tool.js?v=20261203b"></script>
 </body>

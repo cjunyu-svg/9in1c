@@ -192,7 +192,7 @@ const ObservationRecovery = (() => {
                 paused = true;
                 original.inert = true;
                 resume.hidden = false;
-                if (!imported || lastSession) setStatus("已復原記錄，計時暫停。");
+                if (!imported || lastSession) setStatus("已復原記錄，計時暫停。請在「按鈕設定 → 備份與續記」繼續。");
             } else if (!imported || lastSession) {
                 setStatus("已復原已停止的記錄，可以下載結果。");
             }
@@ -297,7 +297,7 @@ const ObservationRecovery = (() => {
                 }
                 restore(saved, true);
                 if (importStatus) importStatus.textContent = saved.phase === "active"
-                    ? "已匯入紀錄。請按上方的「繼續計時」接續。"
+                    ? "已匯入紀錄。按這裡的「繼續計時」即可接續。"
                     : "已匯入紀錄，可以下載成果。";
             } catch (error) {
                 const text = "匯入失敗，請選擇這個工具匯出的 JSON 備份。";
